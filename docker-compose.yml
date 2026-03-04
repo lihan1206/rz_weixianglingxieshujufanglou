@@ -1,0 +1,41 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: dlp_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: dlp_system
+      TZ: Asia/Shanghai
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  backend:
+    build: ./backend
+    container_name: dlp_backend
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: dlp_system
+      DB_PORT: 3306
+      JWT_SECRET: super_secret_dlp_key_2026
+      TZ: Asia/Shanghai
+    ports:
+      - "8099:8000"
+    depends_on:
+      - db
+    volumes:
+      - ./backend/logs:/app/logs
+
+  frontend:
+    build: ./frontend
+    container_name: dlp_frontend
+    ports:
+      - "3099:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
